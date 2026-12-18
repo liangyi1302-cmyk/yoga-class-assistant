@@ -51,7 +51,7 @@ function loadClassPose(){
  $('classPoseName').textContent=p?.name||'未知体式';
  $('classPoseInfo').textContent=`${p?.sanskrit||item.poseId} · ${item.note||'暂无教学备注'}`;
  $('classClock').textContent=fmt(remaining);
- $('classNext').textContent=`下一个：${poseById(current.items[classIndex+1]?.poseId)?.name||'课程结束'}`;
+ $('classNext').textContent=classIndex===current.items.length-1?'即将结束':`下一式：${poseById(current.items[classIndex+1]?.poseId)?.name||'未知体式'}`;
  createPoseAsset(p,$('classAsset'));
  $('classPrev').disabled=classIndex===0;
  $('classNextBtn').disabled=classIndex===current.items.length-1;
@@ -64,7 +64,7 @@ $('startClass').addEventListener('click',()=>{
 });
 function completeClass(){
  stopTimer();remaining=0;$('classClock').textContent='00:00';
- $('classProgress').textContent='课程已完成 · 所有体式已结束';
+ $('classProgress').textContent='课程已完成 · 所有体式已结束';$('classNext').textContent='课程已结束';
  $('classTotalProgress').textContent=`课程已进行 ${fmt(classTotal())} / ${fmt(classTotal())}`;
  $('classProgressFill').style.width='100%';$('classProgressTrack').setAttribute('aria-valuenow','100');
  $('classToggle').disabled=true;classIcon('classToggle','check','已结束');setControlsVisible(true);
@@ -112,17 +112,35 @@ for(const [id,key,label] of [['classPrev','prev','上一式'],['classNextBtn','n
 function scheduleHide(){clearTimeout(hideTimer);if(running&&classDialog.classList.contains('immersive')&&classDialog.classList.contains('controls-visible'))hideTimer=setTimeout(()=>{if(running)setControlsVisible(false)},5000);}
 // Preserve hidden state across automatic pose changes; reserve space only when controls are visible.
 function layoutClass(){const a=$('classAsset'),img=a.querySelector('img');const w=classDialog.clientWidth,h=classDialog.clientHeight;const ratio=img?.naturalWidth&&img?.naturalHeight?img.naturalWidth/img.naturalHeight:1.5;classDialog.classList.toggle('side-controls',w-h*ratio>=150&&w>=480);}
+// Alpha 3.2: sample only the outer image edges; never alter the source asset.
+let ambientKey='', ambientSlot=0;
+function updateAmbient(){
+ const asset=$('classAsset'), img=asset.querySelector('img');
+ if(!img?.naturalWidth){if(asset.textContent.includes('正在加载'))return;}
+ const key=img?.naturalWidth?img.src:'fallback';if(key===ambientKey)return;ambientKey=key;
+ let colors=['#f3f5f0','#e9eee8','#f3f5f0','#e9eee8'];
+ if(img?.naturalWidth){try{
+  const c=document.createElement('canvas');c.width=c.height=32;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,32,32);
+  const data=ctx.getImageData(0,0,32,32).data;
+  const sample=(x,y)=>{let r=0,g=0,b=0;for(let j=y;j<y+4;j++)for(let i=x;i<x+4;i++){const k=(j*32+i)*4;r+=data[k];g+=data[k+1];b+=data[k+2];}return `rgb(${Math.round(r/16)},${Math.round(g/16)},${Math.round(b/16)})`};
+  colors=[sample(0,0),sample(28,0),sample(0,28),sample(28,28)];
+ }catch{/* neutral fallback */}}
+ const layers=classDialog.querySelectorAll('.class-ambient > div');const next=1-ambientSlot;
+ // Use a smooth four-corner field, not a blurred duplicate of the character.
+ layers[next].style.background=`radial-gradient(ellipse at top right,${colors[1]},transparent 65%),radial-gradient(ellipse at bottom left,${colors[2]},transparent 65%),linear-gradient(145deg,${colors[0]},${colors[3]})`;
+ layers[next].classList.add('active');layers[ambientSlot].classList.remove('active');ambientSlot=next;
+}
 new ResizeObserver(layoutClass).observe(classDialog);
-$('classAsset').addEventListener('load',layoutClass,true);
-new MutationObserver(layoutClass).observe($('classAsset'),{childList:true,subtree:true});
+$('classAsset').addEventListener('load',()=>{layoutClass();updateAmbient()},true);
+new MutationObserver(()=>{layoutClass();updateAmbient()}).observe($('classAsset'),{childList:true,subtree:true,characterData:true});
 $('classAsset').addEventListener('click',()=>{if(classDialog.classList.contains('immersive'))setControlsVisible(true)});
 classDialog.addEventListener('click',e=>{if(e.target.closest('button'))scheduleHide()});
 classDialog.addEventListener('keydown',scheduleHide);
 
 function setControlsVisible(visible){
  classDialog.classList.toggle('controls-visible',visible);
- classIcon('classReveal',visible?'hide':'eye',visible?'隐藏控制':'显示控制');scheduleHide();layoutClass();
- $('classReveal').setAttribute('aria-expanded',String(visible));
+ classIcon('classReveal',visible?'hide':'eye',visible?'隐藏控制':'显示控制');scheduleHide();
+ $('classReveal').setAttribute('aria-expanded',String(visible));$('classControls').inert=classDialog.classList.contains('immersive')&&!visible;
 }
 function setImmersive(on){
  classDialog.classList.toggle('immersive',on);
