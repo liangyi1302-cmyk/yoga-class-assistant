@@ -103,15 +103,44 @@ $('classPrev').addEventListener('click',()=>jumpClass(-1));
 $('classNextBtn').addEventListener('click',()=>jumpClass(1));
 $('classReset').addEventListener('click',()=>{const wasRunning=running;loadClassPose();if(wasRunning)beginClassTimer()});
 $('closeClass').addEventListener('click',()=>{$('classDialog').close()});
-$('classDialog').addEventListener('close',()=>{stopTimer();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})});
-$('classFullscreen').addEventListener('click',async()=>{
- try{
-  if(document.fullscreenElement){await document.exitFullscreen();return}
-  if(!$('classDialog').requestFullscreen)throw Error('unsupported');
-  await $('classDialog').requestFullscreen();
- }catch{notify('当前浏览器不支持此全屏方式，可尝试横屏或浏览器全屏')}
+// Alpha 3: immersive layout independent of native fullscreen support.
+const classDialog=$('classDialog');
+let fullscreenPending=false, immersiveSession=0;
+function setControlsVisible(visible){
+ classDialog.classList.toggle('controls-visible',visible);
+ $('classReveal').textContent=visible?'隐藏控制':'显示控制';
+ $('classReveal').setAttribute('aria-expanded',String(visible));
+}
+function setImmersive(on){
+ classDialog.classList.toggle('immersive',on);
+ $('classFullscreen').textContent=on?'退出全屏':'全屏显示';
+ setControlsVisible(false);
+}
+$('classReveal').addEventListener('click',()=>setControlsVisible(!classDialog.classList.contains('controls-visible')));
+$('classDialog').addEventListener('close',()=>{
+ stopTimer(); immersiveSession++; setImmersive(false);
+ if(document.fullscreenElement===classDialog)document.exitFullscreen().catch(()=>{});
 });
-document.addEventListener('fullscreenchange',()=>{$('classFullscreen').textContent=document.fullscreenElement?'退出全屏':'全屏显示'});
+$('classFullscreen').addEventListener('click',async()=>{
+ if(fullscreenPending)return;
+ if(classDialog.classList.contains('immersive')){
+  immersiveSession++; setImmersive(false);
+  if(document.fullscreenElement===classDialog)try{await document.exitFullscreen()}catch{}
+  return;
+ }
+ setImmersive(true); const session=++immersiveSession;
+ if(!classDialog.requestFullscreen)return;
+ fullscreenPending=true;
+ try{await classDialog.requestFullscreen();
+  if((!classDialog.open||session!==immersiveSession)&&document.fullscreenElement===classDialog)await document.exitFullscreen();
+ }catch{/* CSS immersive mode remains available. */}
+ finally{fullscreenPending=false;}
+});
+document.addEventListener('fullscreenchange',()=>{
+ if(document.fullscreenElement===classDialog&&classDialog.open){
+  if(!classDialog.classList.contains('immersive'))setImmersive(true);
+ }else if(!fullscreenPending){setImmersive(false);}
+});
 
 // V1.1-A preview: timeline is derived from ordered clips, no video encoding.
 const clipStart=i=>current.items.slice(0,i).reduce((n,x)=>n+x.seconds,0);
