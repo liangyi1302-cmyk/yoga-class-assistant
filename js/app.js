@@ -44,10 +44,10 @@ function renderClassProgress(){
  $('classProgressFill').style.width=`${pct}%`;
  $('classProgressTrack').setAttribute('aria-valuenow',String(pct));
 }
-function stopTimer(){running=false;clearInterval(timer);timer=null;$('classToggle').textContent='继续'}
+function stopTimer(){running=false;clearInterval(timer);timer=null;classIcon('classToggle','play','继续');clearTimeout(hideTimer)}
 function loadClassPose(){
  stopTimer();const item=current.items[classIndex],p=poseById(item.poseId);
- remaining=item.seconds;$('classToggle').disabled=false;$('classToggle').textContent='开始';
+ remaining=item.seconds;$('classToggle').disabled=false;classIcon('classToggle','play','开始');
  $('classPoseName').textContent=p?.name||'未知体式';
  $('classPoseInfo').textContent=`${p?.sanskrit||item.poseId} · ${item.note||'暂无教学备注'}`;
  $('classClock').textContent=fmt(remaining);
@@ -67,7 +67,7 @@ function completeClass(){
  $('classProgress').textContent='课程已完成 · 所有体式已结束';
  $('classTotalProgress').textContent=`课程已进行 ${fmt(classTotal())} / ${fmt(classTotal())}`;
  $('classProgressFill').style.width='100%';$('classProgressTrack').setAttribute('aria-valuenow','100');
- $('classToggle').disabled=true;$('classToggle').textContent='已结束';
+ $('classToggle').disabled=true;classIcon('classToggle','check','已结束');setControlsVisible(true);
  notify('课程已完成，辛苦啦！');
 }
 function updateClassClock(){
@@ -83,7 +83,7 @@ function updateClassClock(){
 function beginClassTimer(){
  if(remaining<=0)return;
  clearInterval(timer);running=true;classEndAt=Date.now()+remaining*1000;
- $('classToggle').textContent='暂停';timer=setInterval(updateClassClock,200);updateClassClock();
+ classIcon('classToggle','pause','暂停');scheduleHide();timer=setInterval(updateClassClock,200);updateClassClock();
 }
 $('classToggle').addEventListener('click',()=>{
  if(running){updateClassClock();if(running)stopTimer();return}
@@ -105,16 +105,29 @@ $('classReset').addEventListener('click',()=>{const wasRunning=running;loadClass
 $('closeClass').addEventListener('click',()=>{$('classDialog').close()});
 // Alpha 3: immersive layout independent of native fullscreen support.
 const classDialog=$('classDialog');
-let fullscreenPending=false, immersiveSession=0;
+let fullscreenPending=false, immersiveSession=0, hideTimer;
+const glyphs={play:'<path d="M8 5l12 7-12 7z"/>',pause:'<path d="M9 5v14M15 5v14"/>',prev:'<path d="M5 5v14M19 5l-11 7 11 7z"/>',next:'<path d="M19 5v14M5 5l11 7-11 7z"/>',reset:'<path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/>',extend:'<text x="12" y="16" text-anchor="middle" font-size="11" stroke="none" fill="currentColor">+30</text>',expand:'<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>',shrink:'<path d="M3 8h5V3m13 5h-5V3M8 21v-5H3m13 5v-5h5"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',hide:'<path d="m3 3 18 18M10 5h2c6 0 10 7 10 7l-3 4M6 6l-4 6s4 7 10 7l3-1"/>',check:'<path d="m5 12 4 4 10-10"/>'};
+function classIcon(id,key,label){const b=$(id);b.innerHTML=`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${glyphs[key]}</svg>`;b.title=label;b.setAttribute('aria-label',label);}
+for(const [id,key,label] of [['classPrev','prev','上一式'],['classNextBtn','next','下一式'],['classReset','reset','重置'],['classExtend','extend','增加30秒'],['classFullscreen','expand','全屏'],['closeClass','close','退出课堂'],['classReveal','eye','显示控制'],['classToggle','play','开始']])classIcon(id,key,label);
+function scheduleHide(){clearTimeout(hideTimer);if(running&&classDialog.classList.contains('immersive')&&classDialog.classList.contains('controls-visible'))hideTimer=setTimeout(()=>{if(running)setControlsVisible(false)},5000);}
+// Preserve hidden state across automatic pose changes; reserve space only when controls are visible.
+function layoutClass(){const a=$('classAsset'),img=a.querySelector('img');const w=classDialog.clientWidth,h=classDialog.clientHeight;const ratio=img?.naturalWidth&&img?.naturalHeight?img.naturalWidth/img.naturalHeight:1.5;classDialog.classList.toggle('side-controls',w-h*ratio>=150&&w>=480);}
+new ResizeObserver(layoutClass).observe(classDialog);
+$('classAsset').addEventListener('load',layoutClass,true);
+new MutationObserver(layoutClass).observe($('classAsset'),{childList:true,subtree:true});
+$('classAsset').addEventListener('click',()=>{if(classDialog.classList.contains('immersive'))setControlsVisible(true)});
+classDialog.addEventListener('click',e=>{if(e.target.closest('button'))scheduleHide()});
+classDialog.addEventListener('keydown',scheduleHide);
+
 function setControlsVisible(visible){
  classDialog.classList.toggle('controls-visible',visible);
- $('classReveal').textContent=visible?'隐藏控制':'显示控制';
+ classIcon('classReveal',visible?'hide':'eye',visible?'隐藏控制':'显示控制');scheduleHide();layoutClass();
  $('classReveal').setAttribute('aria-expanded',String(visible));
 }
 function setImmersive(on){
  classDialog.classList.toggle('immersive',on);
- $('classFullscreen').textContent=on?'退出全屏':'全屏显示';
- setControlsVisible(false);
+ classIcon('classFullscreen',on?'shrink':'expand',on?'退出全屏':'全屏显示');
+ setControlsVisible(on);
 }
 $('classReveal').addEventListener('click',()=>setControlsVisible(!classDialog.classList.contains('controls-visible')));
 $('classDialog').addEventListener('close',()=>{
