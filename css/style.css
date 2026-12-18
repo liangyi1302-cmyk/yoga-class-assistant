@@ -59,3 +59,24 @@
 .class-dialog.immersive .class-controls{display:none;position:absolute;z-index:3;bottom:52px;left:50%;transform:translateX(-50%);width:min(96%,480px);padding:8px;border-radius:12px;background:#fffffff2;grid-template-columns:repeat(3,minmax(0,1fr))}
 .class-dialog.immersive.controls-visible .class-controls{display:grid}
 .class-dialog.immersive.controls-visible #classNext{display:block;position:absolute;z-index:3;bottom:145px;left:50%;transform:translateX(-50%);background:#fffffff0;padding:5px 8px;border-radius:6px;max-width:90%}
+
+/* Alpha 3.1: icon controls, separate image and control regions. */
+.class-dialog button{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.class-dialog .class-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.class-dialog .class-controls button{padding:0;min-width:44px}
+.class-dialog.immersive #classReveal{display:flex}
+.class-dialog.immersive .class-body{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:48px minmax(0,1fr) 48px;gap:0}
+.class-dialog.immersive .class-asset{position:relative;inset:auto;grid-row:2;grid-column:1;height:100%;width:100%;min-height:0}
+.class-dialog.immersive .class-controls,.class-dialog.immersive.controls-visible .class-controls{position:relative;inset:auto;transform:none;width:auto;grid-row:3;grid-column:1;align-self:center;padding:0 48px;background:transparent;gap:3px;flex-wrap:nowrap;display:none}
+.class-dialog.immersive.controls-visible .class-controls{display:flex}
+.class-dialog.immersive.controls-visible #classNext{top:8px;bottom:auto;left:50%;max-width:35%;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.class-dialog.immersive #classPoseName,.class-dialog.immersive #classClock{top:4px;padding:2px 8px}
+.class-dialog.immersive:not(.controls-visible) .class-body{grid-template-rows:48px minmax(0,1fr) 4px}
+.class-dialog.immersive:not(.controls-visible) .class-asset{grid-row:2}
+.class-dialog.immersive .class-top{padding:0;background:transparent;bottom:3px;right:4px}
+.class-dialog.immersive #classReveal{bottom:3px;left:4px}
+.class-dialog.immersive.side-controls .class-body{grid-template-columns:minmax(0,1fr) 56px;grid-template-rows:48px minmax(0,1fr) 4px}
+.class-dialog.immersive.side-controls .class-controls{grid-column:2;grid-row:2;flex-direction:column;padding:0;align-self:center;justify-self:center}
+.class-dialog.immersive.side-controls:not(.controls-visible) .class-body{grid-template-columns:minmax(0,1fr)}
+@media(max-height:350px){.class-dialog.immersive.side-controls .class-controls{gap:1px}.class-dialog.immersive.side-controls .class-controls button{height:40px;min-height:40px}}
+@media(max-width:360px){.class-dialog.immersive.controls-visible .class-controls{gap:1px;padding:0 44px}.class-dialog.immersive .class-controls button{width:40px;min-width:40px}}
