@@ -11,3 +11,51 @@
 .library-asset{height:180px}.sequence-asset{height:96px;width:min(100%,120px)}
 .library-asset img,.sequence-asset img{width:100%;height:100%;object-fit:contain}
 .library-asset .asset-placeholder,.sequence-asset .asset-placeholder{padding:8px;font-size:12px;text-align:center;border:0;background:transparent}
+
+/* V1.1-C Alpha 3 — classroom only; existing editor and preview unchanged. */
+.class-dialog[open]{display:flex;flex-direction:column;gap:8px;width:min(1200px,98vw);height:96vh;height:96dvh;max-width:98vw;max-height:96vh;max-height:96dvh;padding:10px;overflow:hidden;background:#f7faf7;color:#263d37}
+.class-dialog .class-top{flex:0 0 auto;align-items:center;gap:8px;min-width:0}
+.class-dialog .class-top strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.class-dialog .class-top-actions{flex-shrink:0;flex-wrap:nowrap;gap:5px}
+.class-dialog button{font-size:13px;padding:6px 9px;min-height:36px;white-space:nowrap}
+.class-dialog .class-body{flex:1;min-height:0;min-width:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;padding:0;overflow:hidden}
+.class-dialog .class-asset{height:auto;min-height:0;min-width:0;width:100%;overflow:hidden;background:transparent}
+.class-dialog .class-asset img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+.class-dialog .class-side{min-width:0;min-height:0;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:4px;overflow:auto}
+.class-dialog h1{font-size:clamp(17px,3vw,25px);margin:0;line-height:1.2}
+.class-dialog p{margin:0;font-size:12px;line-height:1.3;overflow-wrap:anywhere}
+.class-dialog #classPoseInfo{max-height:2.6em;overflow:auto;color:#536b60}
+.class-dialog .clock{font-size:clamp(26px,5vw,44px);line-height:1.05;font-weight:700}
+.class-dialog .class-progress-track{width:100%;height:5px;margin:2px 0;flex-shrink:0}
+.class-dialog .class-controls{margin:2px 0 0;gap:5px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.class-dialog .class-controls button{min-width:0;padding:5px 2px}
+#classReveal{display:none}
+@media (min-width:650px) and (min-height:450px), (orientation:landscape) and (min-width:480px){
+ .class-dialog .class-body{grid-template-columns:minmax(0,1fr) minmax(165px,25%);grid-template-rows:minmax(0,1fr)}
+ .class-dialog .class-side{justify-content:safe center}
+}
+@media (max-height:440px) and (orientation:landscape){
+ .class-dialog[open]{padding:5px;gap:4px}
+ .class-dialog .class-body{gap:5px}
+ .class-dialog .class-side{gap:3px}
+ .class-dialog #classPoseInfo{display:none}
+ .class-dialog .clock{font-size:30px}
+ .class-dialog h1{font-size:17px}
+ .class-dialog button{min-height:32px;font-size:12px;padding:4px 6px}
+ .class-dialog p{font-size:11px}
+}
+.class-dialog[open].immersive,.class-dialog[open]:fullscreen{position:fixed;inset:0;margin:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;border-radius:0;padding:0;gap:0;background:#f7faf7;overflow:hidden}
+.class-dialog.immersive .class-body{display:block;position:relative;flex:1;min-height:0;overflow:hidden}
+.class-dialog.immersive .class-asset{position:absolute;inset:0;height:100%;width:100%}
+.class-dialog.immersive .class-top{position:absolute;z-index:4;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));background:#fffffff0;border-radius:8px;padding:3px}
+.class-dialog.immersive .class-top strong,.class-dialog.immersive #closeClass{display:none}
+.class-dialog.immersive .class-side{display:contents}
+.class-dialog.immersive #classPoseName,.class-dialog.immersive #classClock{position:absolute;z-index:2;top:max(8px,env(safe-area-inset-top));background:#fffffff0;border-radius:8px;padding:5px 9px;margin:0;max-width:46%;overflow-wrap:anywhere}
+.class-dialog.immersive #classPoseName{left:max(8px,env(safe-area-inset-left));font-size:clamp(16px,3vw,23px)}
+.class-dialog.immersive #classClock{right:max(8px,env(safe-area-inset-right));font-size:clamp(24px,4vw,38px)}
+.class-dialog.immersive #classPoseInfo,.class-dialog.immersive #classProgress,.class-dialog.immersive #classTotalProgress,.class-dialog.immersive #classNext{display:none}
+.class-dialog.immersive .class-progress-track{position:absolute;bottom:0;left:0;right:0;max-width:none;margin:0;height:4px;z-index:2}
+.class-dialog.immersive #classReveal{display:block;position:absolute;z-index:4;bottom:max(8px,env(safe-area-inset-bottom));left:max(8px,env(safe-area-inset-left));background:#fffffff0}
+.class-dialog.immersive .class-controls{display:none;position:absolute;z-index:3;bottom:52px;left:50%;transform:translateX(-50%);width:min(96%,480px);padding:8px;border-radius:12px;background:#fffffff2;grid-template-columns:repeat(3,minmax(0,1fr))}
+.class-dialog.immersive.controls-visible .class-controls{display:grid}
+.class-dialog.immersive.controls-visible #classNext{display:block;position:absolute;z-index:3;bottom:145px;left:50%;transform:translateX(-50%);background:#fffffff0;padding:5px 8px;border-radius:6px;max-width:90%}
