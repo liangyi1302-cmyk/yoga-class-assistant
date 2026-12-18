@@ -80,3 +80,22 @@
 .class-dialog.immersive.side-controls:not(.controls-visible) .class-body{grid-template-columns:minmax(0,1fr)}
 @media(max-height:350px){.class-dialog.immersive.side-controls .class-controls{gap:1px}.class-dialog.immersive.side-controls .class-controls button{height:40px;min-height:40px}}
 @media(max-width:360px){.class-dialog.immersive.controls-visible .class-controls{gap:1px;padding:0 44px}.class-dialog.immersive .class-controls button{width:40px;min-width:40px}}
+
+/* Alpha 3.2 — stable teaching canvas and independent controls. */
+.class-dialog .class-body{position:relative;isolation:isolate}
+.class-ambient{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:#f3f5f0}
+.class-ambient>div{position:absolute;inset:0;opacity:0;transition:opacity 300ms ease}
+.class-ambient>div.active{opacity:1}
+
+.class-dialog.immersive .class-body,.class-dialog.immersive:not(.controls-visible) .class-body{grid-template-columns:minmax(0,1fr);grid-template-rows:64px minmax(0,1fr) 52px}
+.class-dialog.immersive.side-controls .class-body,.class-dialog.immersive.side-controls:not(.controls-visible) .class-body{grid-template-columns:minmax(0,1fr) 56px;grid-template-rows:64px minmax(0,1fr) 4px}
+.class-dialog.immersive .class-controls,.class-dialog.immersive.controls-visible .class-controls{display:flex;position:absolute;grid-row:auto;grid-column:auto;left:50%;right:auto;bottom:5px;top:auto;transform:translateX(-50%);width:max-content;max-width:calc(100% - 94px);padding:3px;gap:3px;border-radius:999px;background:rgba(255,255,255,.35);backdrop-filter:blur(8px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity 250ms ease,visibility 0s linear 250ms}
+.class-dialog.immersive.controls-visible .class-controls{opacity:1;visibility:visible;pointer-events:auto;transition:opacity 250ms ease,visibility 0s}
+.class-dialog.immersive.side-controls .class-controls{position:absolute;grid-row:auto;grid-column:auto;left:auto;right:4px;top:50%;bottom:auto;transform:translateY(-50%);width:48px;max-width:none;flex-direction:column;padding:2px}
+.class-dialog.immersive .class-controls button,.class-dialog.immersive #classReveal,.class-dialog.immersive #classFullscreen{background:rgba(255,255,255,.35);border:1px solid rgba(255,255,255,.65);backdrop-filter:blur(8px);color:#25483c}
+.class-dialog.immersive .class-controls .primary{background:rgba(57,124,102,.85);color:white;border-color:transparent}
+.class-dialog.immersive #classNext,.class-dialog.immersive.controls-visible #classNext{display:block;position:absolute;z-index:2;top:39px;right:8px;left:auto;bottom:auto;transform:none;max-width:65%;padding:2px 6px;background:rgba(255,255,255,.65);border-radius:6px;font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.class-dialog.immersive .class-top{z-index:4}
+@media(max-height:350px){.class-dialog.immersive.side-controls .class-controls{gap:1px}.class-dialog.immersive.side-controls .class-controls button{height:36px;min-height:36px;width:36px;min-width:36px}}
+@media(max-width:360px){.class-dialog.immersive .class-controls button{width:38px;min-width:38px;height:40px;min-height:40px}.class-dialog.immersive .class-controls{gap:1px;padding:2px}}
+@media(prefers-reduced-motion:reduce){.class-ambient>div,.class-dialog.immersive .class-controls{transition:none!important}}
